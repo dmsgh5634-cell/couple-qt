@@ -1763,14 +1763,8 @@
       </div>
     </div>
 
-    <div class="main-tabs" id="mainTabs">
-      <button class="main-tab-btn active" data-maintab="cal" type="button"><span class="tab-ico">📅</span><span>달력</span></button>
-      <button class="main-tab-btn" data-maintab="qt" type="button"><span class="tab-ico">📖</span><span>큐티</span></button>
-      <button class="main-tab-btn" data-maintab="prayer" type="button"><span class="tab-ico">🙏</span><span>기도제목</span></button>
-      <button class="main-tab-btn" data-maintab="journal" type="button"><span class="tab-ico">🌿</span><span>감사·고백</span></button>
-    </div>
-
     <div id="calPane">
+      <div class="today-card" id="todayCard"></div>
       <div class="cal-card">
         <div class="cal-head">
           <div class="cal-month" id="calMonthLabel">-</div>
@@ -1795,10 +1789,6 @@
         <div class="week-summary-bar" id="weekSummaryBar"></div>
         <div class="cal-stats" id="calStats"></div>
       </div>
-    </div>
-
-    <div id="qtHomePane" class="hidden">
-      <div class="today-card" id="todayCard"></div>
     </div>
 
     <div id="biblePane" class="hidden"></div>
@@ -1893,6 +1883,13 @@
       <button class="nav-btn primary" id="nextBtn" type="button">다음 챕터 →</button>
     </div>
   </section>
+
+  <div class="main-tabs" id="mainTabs">
+    <button class="main-tab-btn active" data-maintab="cal" type="button"><span class="tab-ico">📅</span><span>달력</span></button>
+    <button class="main-tab-btn" data-maintab="qt" type="button"><span class="tab-ico">📖</span><span>큐티</span></button>
+    <button class="main-tab-btn" data-maintab="prayer" type="button"><span class="tab-ico">🙏</span><span>기도제목</span></button>
+    <button class="main-tab-btn" data-maintab="journal" type="button"><span class="tab-ico">🌿</span><span>감사·고백</span></button>
+  </div>
 </div>
 
 <script src="js/config.js"></script>
@@ -2076,32 +2073,14 @@ window.QT_MAIN = function QT_MAIN() {
     const latest = getLatestDate();
     const todayStr = getTodayStr();
     const box = document.getElementById('todayCard');
-    if (!latest) {
-      box.innerHTML = '<div class="today-kicker">DAILY QT</div><p class="today-title">아직 등록된 큐티가 없어요.</p>';
-      return;
-    }
-    const entry = loadEntry(latest);
-    const eDone = isDone(latest, 'eunho');
-    const sDone = isDone(latest, 'soi');
-    const myDone = isDone(latest, currentWho);
+    if (!box) return;
     const worshipDone = isFamilyWorship(todayStr);
     const eCh = getChapters(todayStr, 'eunho');
     const sCh = getChapters(todayStr, 'soi');
     const weekTot = getWeekChaptersTotal(todayStr);
 
     box.innerHTML = `
-      <div class="today-top">
-        <span class="today-kicker">${formatDateBadge(latest)} · ${escapeHtml(entry.reference)}</span>
-        <div class="status-pills">
-          <span class="mini-pill ${eDone ? 'eunho-done' : ''}">은호 ${eDone ? '✓' : '·'}</span>
-          <span class="mini-pill ${sDone ? 'soi-done' : ''}">소이 ${sDone ? '✓' : '·'}</span>
-        </div>
-      </div>
-      <h2 class="today-title">${escapeHtml(entry.title)}</h2>
-      <button class="today-go-btn" id="todayGoBtn" type="button">
-        ${WHO_NAME[currentWho]} 이름으로 ${myDone ? '오늘 큐티 다시 보기' : '오늘 큐티 시작하기 →'}
-      </button>
-      <div class="today-quick">
+      <div class="today-quick" style="border-top:none;padding-top:0;margin-top:0;">
         <div class="today-quick-head">
           <span class="today-quick-label">오늘 말씀 읽기 · 가정예배 (${todayStr.slice(5).replace('-', '/')})</span>
           <button class="worship-toggle-btn ${worshipDone ? 'active' : ''}" id="todayWorshipBtn" type="button">
@@ -2134,7 +2113,6 @@ window.QT_MAIN = function QT_MAIN() {
         </div>
       </div>
     `;
-    document.getElementById('todayGoBtn').addEventListener('click', () => openReader(latest));
     document.getElementById('todayWorshipBtn').addEventListener('click', () => {
       setFamilyWorship(todayStr, !isFamilyWorship(todayStr));
       renderTodayCard();
@@ -2409,9 +2387,8 @@ window.QT_MAIN = function QT_MAIN() {
   }
 
   function openCalendar() {
-    document.getElementById('readerView').classList.add('hidden');
-    document.getElementById('calendarView').classList.remove('hidden');
-    switchMainTab(mainTab);
+    if (audioEl && !audioEl.paused) audioEl.pause();
+    switchMainTab('cal');
   }
 
   // --- Prayer & Journal Tab Logic ---
@@ -2520,18 +2497,26 @@ window.QT_MAIN = function QT_MAIN() {
     document.querySelectorAll('.main-tab-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.maintab === tab);
     });
+    if (tab === 'qt') {
+      const targetDate = getLatestDate();
+      if (targetDate && loadEntry(targetDate)) {
+        openReader(targetDate);
+        return;
+      }
+    }
+    if (audioEl && !audioEl.paused) audioEl.pause();
+    document.getElementById('readerView').classList.add('hidden');
+    document.getElementById('calendarView').classList.remove('hidden');
     document.getElementById('calPane').classList.toggle('hidden', tab !== 'cal');
-    document.getElementById('qtHomePane').classList.toggle('hidden', tab !== 'qt');
     document.getElementById('biblePane').classList.add('hidden');
     document.getElementById('prayerPane').classList.toggle('hidden', tab !== 'prayer');
     document.getElementById('journalPane').classList.toggle('hidden', tab !== 'journal');
     if (tab === 'cal') {
-      renderCalendar();
-    } else if (tab === 'qt') {
       renderTodayCard();
+      renderCalendar();
     } else if (tab === 'prayer') {
       renderPrayerPane();
-    } else {
+    } else if (tab === 'journal') {
       renderJournalPane();
     }
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -3410,6 +3395,11 @@ window.QT_MAIN = function QT_MAIN() {
     currentEntry = loadEntry(dateStr);
     if (!currentEntry) return;
     visited = new Set([0]);
+    mainTab = 'qt';
+    sessionStorage.setItem('qt_main_tab', 'qt');
+    document.querySelectorAll('.main-tab-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.maintab === 'qt');
+    });
     document.getElementById('calendarView').classList.add('hidden');
     document.getElementById('readerView').classList.remove('hidden');
     document.getElementById('readerDateBadge').textContent = formatDateBadge(dateStr);
@@ -4219,15 +4209,15 @@ window.QT_MAIN = function QT_MAIN() {
       if (activeDate) { renderCard(); renderNav(); }
       return;
     }
-    if (mainTab === 'qt') { renderTodayCard(); renderCalendar(); }
-    else if (mainTab === 'bible') renderBiblePane();
+    if (mainTab === 'cal') { renderTodayCard(); renderCalendar(); }
+    else if (mainTab === 'qt') { renderCard(); }
     else if (mainTab === 'prayer') renderPrayerPane();
     else renderJournalPane();
     if (sheetDate && !document.getElementById('daySheetBackdrop').classList.contains('hidden')) renderDaySheetBody();
   }
 
   syncWhoButtons();
-  openCalendar();
+  switchMainTab(mainTab);
 
   // 오늘의 큐티 ↔ 우리 구역(cell-qt) 체크 동기화 시작 (sync.js)
   if (window.QTSync) {
