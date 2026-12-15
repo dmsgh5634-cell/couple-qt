@@ -133,7 +133,9 @@
       el.setAttribute('role', 'status');
       document.body.appendChild(el);
     }
-    el.innerHTML = html;
+    el.innerHTML = '<button class="cq-notice-x" type="button" aria-label="안내 닫기">×</button><div class="cq-notice-body">' + html + '</div>';
+    var x = el.querySelector('.cq-notice-x');
+    if (x) x.addEventListener('click', hideNotice);
     el.classList.remove('hidden');
     noticeShown = true;
   }
