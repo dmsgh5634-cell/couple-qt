@@ -168,10 +168,10 @@
   .today-card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 12px 14px;
+    border-radius: 15px;
+    padding: 9px 12px;
     box-shadow: var(--shadow);
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
   .today-top {
     display: flex;
@@ -231,8 +231,8 @@
   .cal-card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 12px 12px;
+    border-radius: 16px;
+    padding: 10px 10px;
     box-shadow: var(--shadow);
   }
   .cal-head {
@@ -308,8 +308,8 @@
     gap: 4px;
   }
   .day-cell {
-    aspect-ratio: 1 / 1.06;
-    min-height: 50px;
+    aspect-ratio: 1 / 0.94;
+    min-height: 43px;
     border-radius: 10px;
     border: 1px solid transparent;
     background: transparent;
@@ -384,18 +384,21 @@
   .cal-stats {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    margin-top: 10px;
+    gap: 5px;
+    margin-top: 6px;
   }
   .stat-box {
     background: var(--surface-sub);
-    border-radius: 11px;
-    padding: 7px 6px;
-    text-align: center;
+    border-radius: 9px;
+    padding: 5px 6px;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 4px;
   }
   .stat-val {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 15.5px;
+    font-size: 13px;
     font-weight: 700;
   }
   .stat-val.eunho { color: var(--eunho); }
@@ -403,9 +406,9 @@
   .stat-val.both { color: var(--done); }
   .stat-val.worship { color: var(--gold); }
   .stat-label {
-    font-size: 11px;
+    font-size: 10.5px;
     color: var(--ink-soft);
-    margin-top: 2px;
+    margin-top: 0;
   }
 
   /* Reader View */
@@ -1223,27 +1226,27 @@
   .week-summary-bar {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 6px;
-    margin-top: 10px;
+    gap: 5px;
+    margin-top: 6px;
   }
   .week-stat-box {
     background: var(--surface-sub);
     border: 1px solid var(--border);
-    border-radius: 11px;
-    padding: 7px 10px;
+    border-radius: 9px;
+    padding: 5px 9px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 6px;
   }
   .week-stat-label {
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 700;
     color: var(--ink-soft);
   }
   .week-stat-val {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 13.5px;
+    font-size: 12.5px;
     font-weight: 700;
   }
   .week-stat-val.eunho { color: var(--eunho); }
