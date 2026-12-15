@@ -1,0 +1,41 @@
+{
+  "name": "오늘의 큐티 — 은호·소이",
+  "short_name": "오늘의 큐티",
+  "description": "은호·소이 부부의 오늘의 큐티 · 기도제목 · 감사와 고백. 함께 읽고 함께 기도합니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "/couple-qt/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#f8f5ee",
+  "theme_color": "#f8f5ee",
+  "categories": ["lifestyle", "books", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "오늘의 큐티",
+      "short_name": "큐티",
+      "url": "./?tab=qt",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "기도제목",
+      "short_name": "기도제목",
+      "url": "./?tab=prayer",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "감사·고백",
+      "short_name": "감사·고백",
+      "url": "./?tab=journal",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
