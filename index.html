@@ -892,7 +892,7 @@
     max-width: 640px;
     margin: 0 auto;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 2px;
     background: var(--bg-glass);
     -webkit-backdrop-filter: saturate(160%) blur(14px);
@@ -1764,14 +1764,13 @@
     </div>
 
     <div class="main-tabs" id="mainTabs">
-      <button class="main-tab-btn active" data-maintab="qt" type="button"><span class="tab-ico">📖</span><span>큐티</span></button>
+      <button class="main-tab-btn active" data-maintab="cal" type="button"><span class="tab-ico">📅</span><span>달력</span></button>
+      <button class="main-tab-btn" data-maintab="qt" type="button"><span class="tab-ico">📖</span><span>큐티</span></button>
       <button class="main-tab-btn" data-maintab="prayer" type="button"><span class="tab-ico">🙏</span><span>기도제목</span></button>
       <button class="main-tab-btn" data-maintab="journal" type="button"><span class="tab-ico">🌿</span><span>감사·고백</span></button>
     </div>
 
-    <div id="qtHomePane">
-      <div class="today-card" id="todayCard"></div>
-
+    <div id="calPane">
       <div class="cal-card">
         <div class="cal-head">
           <div class="cal-month" id="calMonthLabel">-</div>
@@ -1796,6 +1795,10 @@
         <div class="week-summary-bar" id="weekSummaryBar"></div>
         <div class="cal-stats" id="calStats"></div>
       </div>
+    </div>
+
+    <div id="qtHomePane" class="hidden">
+      <div class="today-card" id="todayCard"></div>
     </div>
 
     <div id="biblePane" class="hidden"></div>
@@ -2421,7 +2424,7 @@ window.QT_MAIN = function QT_MAIN() {
     { id: 'prayer', label: '💬 한 줄 기도', hint: '오늘 하루를 붙드는 짧은 기도 한 줄을 적어 보세요.' }
   ];
 
-  let mainTab = sessionStorage.getItem('qt_main_tab') || 'qt';
+  let mainTab = sessionStorage.getItem('qt_main_tab') || 'cal';
   let pjPrayerFilter = 'active';
   let pjJournalFilter = 'all';
   let pjShowPrayerForm = false;
@@ -2511,24 +2514,27 @@ window.QT_MAIN = function QT_MAIN() {
   }
 
   function switchMainTab(tab) {
-    if (tab === 'bible') tab = 'qt';
+    if (tab === 'bible') tab = 'cal';
     mainTab = tab;
     sessionStorage.setItem('qt_main_tab', tab);
     document.querySelectorAll('.main-tab-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.maintab === tab);
     });
+    document.getElementById('calPane').classList.toggle('hidden', tab !== 'cal');
     document.getElementById('qtHomePane').classList.toggle('hidden', tab !== 'qt');
     document.getElementById('biblePane').classList.add('hidden');
     document.getElementById('prayerPane').classList.toggle('hidden', tab !== 'prayer');
     document.getElementById('journalPane').classList.toggle('hidden', tab !== 'journal');
-    if (tab === 'qt') {
-      renderTodayCard();
+    if (tab === 'cal') {
       renderCalendar();
+    } else if (tab === 'qt') {
+      renderTodayCard();
     } else if (tab === 'prayer') {
       renderPrayerPane();
     } else {
       renderJournalPane();
     }
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
   let bibleViewDate = null;
