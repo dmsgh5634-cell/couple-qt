@@ -53,7 +53,7 @@ create table if not exists public.couple_journals (
   author        text not null default '은호',
   kind          text not null default 'thanks' check (kind in ('thanks', 'confess', 'prayer')),
   day           date not null default ((now() at time zone 'Asia/Seoul')::date),
-  body          text not null check (char_length(btrim(body)) between 1 and 2000),
+  body          text not null check (char_length(btrim(body)) between 1 and 4000),
   created_at    timestamptz not null default now()
 );
 
