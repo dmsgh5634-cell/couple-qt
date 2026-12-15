@@ -144,7 +144,7 @@
   }
 
   function missingNotice() {
-    showNotice('이 폰에만 저장하고 있어요 — Supabase SQL Editor에서 <b>schema_and_migrate.sql</b>을 한 번 실행하면 소이 님과 함께 씁니다.');
+    showNotice('이 폰에만 저장하고 있어요 — Supabase SQL Editor에서 <b>schema.sql</b>을 한 번 실행하면 소이 님과 함께 씁니다.');
   }
   function blockedNotice() {
     showNotice('Supabase가 기록 접근을 막았어요 — schema_and_migrate.sql의 권한(GRANT)·정책 부분을 한 번 더 실행해 주세요.');
@@ -264,9 +264,15 @@
   }
 
   /* ------------------------------------------------------------------ 밀어 넣기 */
+  /* 표가 없다고 확인된 뒤에는 보내지 않는다 — 실패한 요청을 되풀이하지 않게 */
+  function canPush() {
+    if (!ONLINE) return false;
+    if (mode === 'missing' || mode === 'blocked' || mode === 'local') return false;
+    return true;
+  }
+
   function pushKey(key) {
-    if (!ONLINE) return Promise.resolve();
-    if (mode === 'missing' || mode === 'blocked' || mode === 'local') return Promise.resolve();
+    if (!canPush()) return Promise.resolve();
 
     var m;
     if (key.indexOf(PRAYER) === 0) return pushPrayer(key);
@@ -278,6 +284,7 @@
   }
 
   async function pushPrayer(key) {
+    if (!canPush()) return;
     var id = key.slice(PRAYER.length);
     try {
       var raw = lsGet(key);
@@ -299,6 +306,7 @@
   }
 
   async function pushJournal(key) {
+    if (!canPush()) return;
     var id = key.slice(JOURNAL.length);
     try {
       var raw = lsGet(key);
@@ -321,6 +329,7 @@
 
   async function pushNote(day, who) {
     var tag = day + '|' + who;
+    if (!canPush()) { delete pendingNotes[tag]; return; }
     try {
       await rq('/couple_qt_notes?on_conflict=day,who', {
         method: 'POST',
